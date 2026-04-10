@@ -1,0 +1,29 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Clone') {
+            steps {
+                git branch: 'v3', url: 'https://github.com/saivarsha-228/agile_chatapp.git'
+            }
+        }
+
+        stage('Build Docker') {
+            steps {
+                sh 'docker build -t chatapp:v3 ./v3'
+            }
+        }
+
+        stage('Push DockerHub') {
+            steps {
+                sh 'docker tag chatapp:v3 sv7777/chatapp:v3'
+                sh 'docker push sv7777/chatapp:v3'
+            }
+        }
+        stage('Deploy K8s') {
+            steps {
+                sh 'kubectl apply -f k8s/v3.yaml'
+            }
+        }
+    }
+}
